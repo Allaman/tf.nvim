@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0](https://github.com/Allaman/tf.nvim/compare/v1.0.1...v1.1.0) (2026-12-06)
+
+
+### Features
+
+* Add checkhealth module ([0a0a1a0](https://github.com/Allaman/tf.nvim/commit/0a0a1a0b6ab92821aedcd6062b4fc8eb778ed768))
+* Add elastic community provider ([e1dedea](https://github.com/Allaman/tf.nvim/commit/e1dedeaaf91523323793aa9579135a4f1c19fd30))
+* Lazy-load plugin via plugin/ script ([5fa81b8](https://github.com/Allaman/tf.nvim/commit/5fa81b8b03ffefc246adaecd313170ce5be540c2))
+
 ## [1.0.1](https://github.com/Allaman/tf.nvim/compare/v1.0.0...v1.0.1) (2026-03-25)
 
 
