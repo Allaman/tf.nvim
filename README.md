@@ -221,6 +221,7 @@ The plugin includes built-in support for the following providers. For any provid
 | databricks   | databricks     |
 | datadog      | DataDog        |
 | digitalocean | digitalocean   |
+| ec           | elastic        |
 | github       | integrations   |
 | gitlab       | gitlabhq       |
 | google       | hashicorp      |
