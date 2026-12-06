@@ -46,9 +46,10 @@ This plugin is not a replacement for an LSP and syntax features.
   ---@module "tf"
   ---@type tf.ConfigPartial
   opts = {},
-  ft = "terraform"
 }
 ```
+
+The plugin lazy-loads itself: commands are registered at startup and modules are only loaded on first use. Calling `setup()` is optional and only needed to override defaults.
 
 ## Usage
 

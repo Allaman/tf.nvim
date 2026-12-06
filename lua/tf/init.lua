@@ -1,11 +1,5 @@
 local M = {}
 
-local providers = require("tf.providers")
-local state_ui = require("tf.state_ui")
-local state = require("tf.state")
-local validate_runner = require("tf.validate")
-local doc_runner = require("tf.doc")
-local util = require("tf.util")
 local Config = require("tf.config")
 
 --- Check if terraform is available in PATH
@@ -27,54 +21,25 @@ M.setup = function(opts)
 
   -- Merge custom providers
   if cfg.doc.providers then
-    providers.merge_providers(cfg.doc.providers)
+    require("tf.providers").merge_providers(cfg.doc.providers)
   end
-
-  -- Register user commands
-  vim.api.nvim_create_user_command("TerraformDoc", function()
-    M.open_doc()
-  end, {
-    desc = "Open Terraform documentation for resource/data under cursor",
-  })
-
-  vim.api.nvim_create_user_command("TerraformDocCopy", function()
-    M.open_doc("copy")
-  end, {
-    desc = "Copy Terraform documentation URL to clipboard",
-  })
-
-  vim.api.nvim_create_user_command("TerraformDocOpen", function()
-    M.open_doc("open")
-  end, {
-    desc = "Open Terraform documentation in browser",
-  })
-
-  vim.api.nvim_create_user_command("TerraformState", function()
-    M.open_state()
-  end, {
-    desc = "Open Terraform state viewer",
-  })
-
-  vim.api.nvim_create_user_command("TerraformValidate", function()
-    M.validate()
-  end, {
-    desc = "Run terraform validate in the current project root",
-  })
 end
 
 --- Main function to parse block and handle documentation URL
 --- @param action string|nil -- "copy" or "open" or nil
 function M.open_doc(action)
-  doc_runner.open(action)
+  require("tf.doc").open(action)
 end
 
 --- Open terraform state viewer
 function M.open_state()
-  state_ui.open()
+  require("tf.state_ui").open()
 end
 
 --- Run terraform validate in detected project root
 function M.validate()
+  local util = require("tf.util")
+
   if not is_terraform_available() then
     util.notify("terraform command not found in PATH", "error")
     return
@@ -90,7 +55,7 @@ function M.validate()
 
   local progress_id = util.start_progress("validate", string.format("Running terraform validate (%s)", root))
 
-  validate_runner.run(function(success, out, err, ctx)
+  require("tf.validate").run(function(success, out, err, ctx)
     -- Ensure progress is always stopped, even if callback throws error
     local cleanup_ok, _ = pcall(util.stop_progress, progress_id)
     if not cleanup_ok then
