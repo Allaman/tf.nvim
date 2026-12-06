@@ -243,6 +243,8 @@ The plugin includes built-in support for the following providers. For any provid
 - Clipboard support (`:checkhealth` and look for "Clipboard") - for documentation copy feature
 - `terraform` CLI - for state viewer and validation feature
 
+Run `:checkhealth tf` to verify your setup.
+
 ## License
 
 MIT

@@ -20,6 +20,8 @@ local function detect_browser_command()
   return nil
 end
 
+M.detect_browser_command = detect_browser_command
+
 local function open_in_browser(url)
   local cfg = Config.get()
   local browser_cmd = cfg.doc.browser_command or detect_browser_command()
