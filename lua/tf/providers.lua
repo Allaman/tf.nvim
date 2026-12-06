@@ -34,6 +34,7 @@ M.providers = {
   okta = { namespace = "okta" },
   snowflake = { namespace = "Snowflake-Labs" },
   databricks = { namespace = "databricks" },
+  ec = { namespace = "elastic" },
 }
 
 --- @type table<string, tf.ProviderOverride>
