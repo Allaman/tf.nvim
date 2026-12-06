@@ -199,11 +199,11 @@ require("tf").setup({
 You can create keymaps for quick access:
 
 ```lua
-vim.keymap.set("n", "<leader>td", ":TerraformDoc<cr>", { desc = "Terraform Documentation" })
-vim.keymap.set("n", "<leader>tc", ":TerraformDocCopy<cr>", { desc = "Terraform Doc (Copy)" })
-vim.keymap.set("n", "<leader>to", ":TerraformDocOpen<cr>", { desc = "Terraform Doc (Open)" })
-vim.keymap.set("n", "<leader>ts", ":TerraformState<cr>", { desc = "Terraform State" })
-vim.keymap.set("n", "<leader>tv", ":TerraformValidate<cr>", { desc = "Terraform Validate" })
+vim.keymap.set("n", "<leader>td", "<cmd>TerraformDoc<cr>", { desc = "Terraform Documentation" })
+vim.keymap.set("n", "<leader>tc", "<cmd>TerraformDocCopy<cr>", { desc = "Terraform Doc (Copy)" })
+vim.keymap.set("n", "<leader>to", "<cmd>TerraformDocOpen<cr>", { desc = "Terraform Doc (Open)" })
+vim.keymap.set("n", "<leader>ts", "<cmd>TerraformState<cr>", { desc = "Terraform State" })
+vim.keymap.set("n", "<leader>tv", "<cmd>TerraformValidate<cr>", { desc = "Terraform Validate" })
 ```
 
 ## Supported Providers
