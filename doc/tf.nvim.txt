@@ -1,5 +1,5 @@
 *tf.nvim.txt*               Neovim plugin to enhance the Terraform experience.
-                            For Neovim >= v0.11    Last change: 2026 August 29
+                          For Neovim >= v0.11    Last change: 2026 December 06
 
 ==============================================================================
 Table of Contents                                  *tf.nvim-table-of-contents*
@@ -46,9 +46,12 @@ INSTALLATION                                            *tf.nvim-installation*
       ---@module "tf"
       ---@type tf.ConfigPartial
       opts = {},
-      ft = "terraform"
     }
 <
+
+The plugin lazy-loads itself: commands are registered at startup and modules
+are only loaded on first use. Calling `setup()` is optional and only needed to
+override defaults.
 
 
 USAGE                                                          *tf.nvim-usage*
@@ -130,7 +133,7 @@ Add or override provider configurations:
         providers = {
           -- Add a custom provider
           custom = { namespace = "myorg" },
-    
+
           -- Override a default provider
           aws = { namespace = "custom-aws-fork" },
         }
@@ -154,7 +157,7 @@ Configure the default action and browser command:
       doc = {
         -- Set default action to open in browser instead of copying
         default_action = "open", -- "copy" or "open"
-    
+
         -- Specify custom browser command (optional, auto-detected if not set)
         -- Accepts either a string or an array of args.
         browser_command = "firefox", -- or { "open", "-a", "Safari" }, "brave", etc.
@@ -213,11 +216,11 @@ KEY MAPPINGS ~
 You can create keymaps for quick access:
 
 >lua
-    vim.keymap.set("n", "<leader>td", ":TerraformDoc<cr>", { desc = "Terraform Documentation" })
-    vim.keymap.set("n", "<leader>tc", ":TerraformDocCopy<cr>", { desc = "Terraform Doc (Copy)" })
-    vim.keymap.set("n", "<leader>to", ":TerraformDocOpen<cr>", { desc = "Terraform Doc (Open)" })
-    vim.keymap.set("n", "<leader>ts", ":TerraformState<cr>", { desc = "Terraform State" })
-    vim.keymap.set("n", "<leader>tv", ":TerraformValidate<cr>", { desc = "Terraform Validate" })
+    vim.keymap.set("n", "<leader>td", "<cmd>TerraformDoc<cr>", { desc = "Terraform Documentation" })
+    vim.keymap.set("n", "<leader>tc", "<cmd>TerraformDocCopy<cr>", { desc = "Terraform Doc (Copy)" })
+    vim.keymap.set("n", "<leader>to", "<cmd>TerraformDocOpen<cr>", { desc = "Terraform Doc (Open)" })
+    vim.keymap.set("n", "<leader>ts", "<cmd>TerraformState<cr>", { desc = "Terraform State" })
+    vim.keymap.set("n", "<leader>tv", "<cmd>TerraformValidate<cr>", { desc = "Terraform Validate" })
 <
 
 
@@ -259,6 +262,8 @@ REQUIREMENTS                                            *tf.nvim-requirements*
 - Neovim 0.11+
 - Clipboard support (`:checkhealth` and look for "Clipboard") - for documentation copy feature
 - `terraform` CLI - for state viewer and validation feature
+
+Run `:checkhealth tf` to verify your setup.
 
 
 LICENSE                                                      *tf.nvim-license*
