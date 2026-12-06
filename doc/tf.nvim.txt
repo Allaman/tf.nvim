@@ -241,6 +241,7 @@ add or override providers via configuration.
   databricks     databricks
   datadog        DataDog
   digitalocean   digitalocean
+  ec             elastic
   github         integrations
   gitlab         gitlabhq
   google         hashicorp
