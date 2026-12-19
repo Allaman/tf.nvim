@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        neovim_version: ["v0.11.4", "nightly"]
+        neovim_version: ["v0.11.4", "stable", "nightly"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -41,7 +41,7 @@ jobs:
           [ ! -d tests ] && exit 0
           curl -sLo /tmp/terraform.zip https://releases.hashicorp.com/terraform/1.14.3/terraform_1.14.3_${OS}_amd64.zip
           unzip -o -d /usr/local/bin/ /tmp/terraform.zip terraform
-          nvim --headless -u tests/minimal_init.lua -c "PlenaryBustedDirectory tests" +qa
+          nvim --headless -u tests/minimal_init.lua -c "lua MiniTest.run()"
   docs:
     runs-on: ubuntu-latest
     needs: tests
