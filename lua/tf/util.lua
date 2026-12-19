@@ -1,7 +1,7 @@
 local M = {}
 
-local uv = vim.loop
-local path_sep = vim.loop.os_uname().sysname == "Windows" and "\\" or "/"
+local uv = vim.uv
+local path_sep = vim.fn.has("win32") == 1 and "\\" or "/"
 
 local active_progress = {}
 
