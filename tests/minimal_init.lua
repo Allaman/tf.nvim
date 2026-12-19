@@ -1,4 +1,4 @@
-local uv = vim.loop
+local uv = vim.uv
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 
 vim.opt.runtimepath:append(root)
