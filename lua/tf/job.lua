@@ -11,10 +11,21 @@ local function strip_ansi(text)
   return text:gsub("\27%[[0-9;]*m", "")
 end
 
+local function drop_empty_lines(text)
+  local lines = {}
+  for _, line in ipairs(vim.split(text or "", "\n", { plain = true })) do
+    if line ~= "" then
+      lines[#lines + 1] = line
+    end
+  end
+  return table.concat(lines, "\n")
+end
+
 --- Execute a terraform command asynchronously
+--- The on_complete callback is invoked on the main loop.
 --- @param args table Command arguments
---- @param opts table Options including callback, start_path, bufnr, job_name, strip_ansi_codes
---- @return number job_id or -1 on failure
+--- @param opts table Options including on_complete, start_path, bufnr, job_name, strip_ansi_codes
+--- @return vim.SystemObj|nil job handle that can be killed, or nil on failure
 function M.execute(args, opts)
   opts = opts or {}
   local callback = opts.on_complete
@@ -26,76 +37,63 @@ function M.execute(args, opts)
     if callback then
       callback(false, nil, "Terraform root not found", { root = nil })
     end
-    return -1
+    return nil
   end
 
   local command = { Config.get().terraform.bin }
   vim.list_extend(command, args)
 
-  local stdout, stderr = {}, {}
-
-  local job_id = vim.fn.jobstart(command, {
-    cwd = root,
-    stdout_buffered = true,
-    stderr_buffered = true,
-    on_stdout = function(_, data)
-      if not data then
+  local ok, obj = pcall(
+    vim.system,
+    command,
+    { cwd = root, text = true },
+    vim.schedule_wrap(function(result)
+      if not callback then
         return
       end
-      for _, line in ipairs(data) do
-        if line ~= "" then
-          stdout[#stdout + 1] = line
-        end
-      end
-    end,
-    on_stderr = function(_, data)
-      if not data then
-        return
-      end
-      for _, line in ipairs(data) do
-        if line ~= "" then
-          stderr[#stderr + 1] = line
-        end
-      end
-    end,
-    on_exit = function(_, code)
-      if callback then
-        local out = table.concat(stdout, "\n")
-        local err = table.concat(stderr, "\n")
 
-        -- Optionally strip ANSI codes (default: true)
-        if opts.strip_ansi_codes ~= false then
-          out = strip_ansi(out)
-          err = strip_ansi(err)
-        end
+      local out = drop_empty_lines(result.stdout)
+      local err = drop_empty_lines(result.stderr)
 
-        local success = code == 0
-        local ctx = {
-          root = root,
-          code = code,
-          command = command,
-          job_name = opts.job_name,
-        }
-
-        -- Wrap callback in pcall to prevent uncaught errors from breaking the job system
-        local ok, callback_err = pcall(callback, success, out, err, ctx)
-        if not ok then
-          vim.schedule(function()
-            util.notify(string.format("Error in terraform job callback: %s", tostring(callback_err)), "error")
-          end)
-        end
+      -- Optionally strip ANSI codes (default: true)
+      if opts.strip_ansi_codes ~= false then
+        out = strip_ansi(out)
+        err = strip_ansi(err)
       end
-    end,
-  })
 
-  if job_id <= 0 then
+      local success = result.code == 0 and result.signal == 0
+      local ctx = {
+        root = root,
+        code = result.code,
+        signal = result.signal,
+        command = command,
+        job_name = opts.job_name,
+      }
+
+      -- Wrap callback in pcall to prevent uncaught errors from breaking the job system
+      local cb_ok, callback_err = pcall(callback, success, out, err, ctx)
+      if not cb_ok then
+        util.notify(string.format("Error in terraform job callback: %s", tostring(callback_err)), "error")
+      end
+    end)
+  )
+
+  if not ok then
     if callback then
       callback(false, nil, "Failed to start terraform job", { root = root })
     end
-    return job_id
+    return nil
   end
 
-  return job_id
+  return obj
+end
+
+--- Stop a running job started by M.execute
+--- @param obj vim.SystemObj|nil
+function M.kill(obj)
+  if obj and not obj:is_closing() then
+    obj:kill("sigterm")
+  end
 end
 
 return M

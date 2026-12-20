@@ -3,6 +3,7 @@ local StateViewer = {}
 StateViewer.__index = StateViewer
 
 local state = require("tf.state")
+local job = require("tf.job")
 local clipboard = require("tf.clipboard")
 local util = require("tf.util")
 local Config = require("tf.config")
@@ -20,6 +21,7 @@ function StateViewer:new()
   instance.refresh_token = 0
   instance.source_bufnr = nil
   instance.filter = nil
+  instance.list_job = nil
   return instance
 end
 
@@ -415,8 +417,11 @@ function StateViewer:refresh()
 
   local job_name = string.format("state_list_%s", self.bufnr or "unknown")
 
+  -- Stop a still-running list from an earlier refresh
+  job.kill(self.list_job)
+
   local viewer = self
-  state.list_resources(function(success, resources, err, ctx)
+  self.list_job = state.list_resources(function(success, resources, err, ctx)
     if token ~= viewer.refresh_token then
       return
     end
@@ -444,8 +449,10 @@ end
 function StateViewer:close()
   -- Prevent any pending callbacks from updating after close
   self.refresh_token = self.refresh_token + 1
+  job.kill(self.list_job)
 
   -- Clean up all references
+  self.list_job = nil
   self.resources = nil
   self.display_resources = nil
   self.filter = nil

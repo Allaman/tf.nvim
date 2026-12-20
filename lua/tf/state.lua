@@ -15,9 +15,10 @@ end
 --- List all resources in terraform state asynchronously
 --- @param callback fun(success:boolean, resources:table|nil, err:string|nil, ctx:table)
 --- @param opts table|nil
+--- @return vim.SystemObj|nil
 function M.list_resources(callback, opts)
   opts = opts or {}
-  job.execute({ "state", "list" }, {
+  return job.execute({ "state", "list" }, {
     start_path = opts.start_path,
     bufnr = opts.bufnr,
     job_name = opts.job_name or "state_list",
