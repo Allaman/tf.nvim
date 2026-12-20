@@ -323,7 +323,7 @@ function StateViewer:show_help()
     "Terraform State Viewer - Help",
     "",
     "Core:",
-    "  <CR>/<Enter>  Show detailed state",
+    "  <CR>         Show detailed state",
     "  y            Copy resource address",
     "  d            Delete resource",
     "  r            Refresh state",
@@ -364,10 +364,6 @@ function StateViewer:setup_keymaps(bufnr)
   local viewer = self
 
   vim.keymap.set("n", "<CR>", function()
-    viewer:show_resource_detail()
-  end, vim.tbl_extend("force", opts, { desc = "Show resource detail" }))
-
-  vim.keymap.set("n", "<Enter>", function()
     viewer:show_resource_detail()
   end, vim.tbl_extend("force", opts, { desc = "Show resource detail" }))
 
