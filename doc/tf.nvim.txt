@@ -1,5 +1,5 @@
 *tf.nvim.txt*               Neovim plugin to enhance the Terraform experience.
-                          For Neovim >= v0.11    Last change: 2026 December 06
+                          For Neovim >= v0.11    Last change: 2026 December 20
 
 ==============================================================================
 Table of Contents                                  *tf.nvim-table-of-contents*
